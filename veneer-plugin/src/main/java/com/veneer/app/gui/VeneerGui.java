@@ -2,6 +2,7 @@ package com.veneer.app.gui;
 
 import com.veneer.app.Veneer;
 import com.veneer.core.Alerts;
+import com.veneer.core.Extensions;
 import com.veneer.core.FoliaScheduler;
 import com.veneer.core.Messages;
 import com.veneer.core.PlayerProfile;
@@ -176,6 +177,10 @@ public final class VeneerGui implements Listener {
     /** Opens the player info page for a specific target. */
     public void openPlayerInfo(Player admin, String targetName) {
         if (!admin.hasPermission("veneer.admin")) return;
+        if (!Extensions.menuVisible(targetName)) {
+            plugin.messages().in(admin).send(admin, "player-not-found", "player", targetName);
+            return;
+        }
         load(admin, () -> {
             Map<String, Object> record = plugin.database().players().getPlayerRecord(targetName);
             String uuid = (String) record.get("uuid");
@@ -190,7 +195,7 @@ public final class VeneerGui implements Listener {
     private void showPlayerInfo(Player admin, String targetName, Map<String, Object> record, List<Map<String, Object>> scans) {
         Messages m = plugin.messages().in(admin);
 
-        if (record.isEmpty()) {
+        if (record.isEmpty() || !Extensions.menuVisible(targetName)) {
             m.send(admin, "player-not-found", "player", targetName);
             return;
         }
@@ -318,7 +323,7 @@ public final class VeneerGui implements Listener {
         boolean rptrack = plugin.rptrack().running() && admin.hasPermission("veneer.rptrack");
         if (!mods && !lang && !rptrack) { admin.sendMessage(m.get("no-permission")); return; }
         Player target = plugin.getServer().getPlayerExact(targetName);
-        if (target == null) { m.send(admin, "player-not-found", "player", targetName); return; }
+        if (target == null || !Extensions.menuVisible(targetName)) { m.send(admin, "player-not-found", "player", targetName); return; }
         if (mods || lang)
             admin.performCommand("hackcheck " + target.getName() + (mods && lang ? " all" : mods ? " hack" : " lang"));
         if (rptrack) admin.performCommand("rptrack " + target.getName());
@@ -392,6 +397,7 @@ public final class VeneerGui implements Listener {
 
     private void showBrowsers(Player player, String target, int pageNum, List<Map<String, Object>> all) {
         Messages m = plugin.messages().in(player);
+        if (!Extensions.menuVisible(target)) return;
         Inventory inv = menu(Page.BROWSERS, pageNum, target, 54, m.get("gui-page-browsers", Map.of("player", target)));
         boolean showIp = player.hasPermission("veneer.web.ips");
         int from = Math.min(pageNum * PAGE_SIZE, all.size());
@@ -496,9 +502,10 @@ public final class VeneerGui implements Listener {
 
     private void openPlayers(Player player, int pageNum, String query) {
         boolean search = query != null && !query.isBlank();
+        Set<String> hidden = Extensions.hiddenMenuNames();
         load(player, () -> search
-                        ? plugin.database().players().searchPlayers(query, PAGE_SIZE + 1, pageNum * PAGE_SIZE)
-                        : plugin.database().players().listPlayers(PAGE_SIZE + 1, pageNum * PAGE_SIZE),
+                        ? plugin.database().players().searchPlayers(query, PAGE_SIZE + 1, pageNum * PAGE_SIZE, hidden)
+                        : plugin.database().players().listPlayers(PAGE_SIZE + 1, pageNum * PAGE_SIZE, hidden),
                 rows -> showPlayers(player, pageNum, query, rows));
     }
 
@@ -552,7 +559,8 @@ public final class VeneerGui implements Listener {
     // ── Detections page ───────────────────────────────────────────────────────
 
     private void openDetections(Player player, int pageNum, String playerFilter) {
-        load(player, () -> plugin.database().scans().getRecentScans(null, PAGE_SIZE + 1, pageNum * PAGE_SIZE, true, playerFilter),
+        Set<String> hidden = Extensions.hiddenMenuNames();
+        load(player, () -> plugin.database().scans().getRecentScans(null, PAGE_SIZE + 1, pageNum * PAGE_SIZE, true, playerFilter, hidden),
                 rows -> showDetections(player, pageNum, playerFilter, rows));
     }
 
@@ -613,7 +621,8 @@ public final class VeneerGui implements Listener {
             player.sendMessage(plugin.messages().in(player).get("no-permission"));
             return;
         }
-        load(player, () -> plugin.database().scans().getRecentScans(null, PAGE_SIZE + 1, pageNum * PAGE_SIZE, true, targetPlayer),
+        Set<String> hidden = Extensions.hiddenMenuNames();
+        load(player, () -> plugin.database().scans().getRecentScans(null, PAGE_SIZE + 1, pageNum * PAGE_SIZE, true, targetPlayer, hidden),
                 rows -> showAlerts(player, pageNum, targetPlayer, rows));
     }
 
@@ -700,7 +709,7 @@ public final class VeneerGui implements Listener {
         lore.add((v == null ? m.get("gui-brand-undecided")
                 : v == BrandVerdicts.Verdict.ALLOW ? m.get("gui-brand-allowed") : m.get("gui-brand-blocked"))
                 .decoration(TextDecoration.ITALIC, false));
-        if (e.lastPlayer() != null)
+        if (e.lastPlayer() != null && Extensions.menuVisible(e.lastPlayer()))
             lore.add(m.get("gui-brand-last", Map.of("player", e.lastPlayer())).decoration(TextDecoration.ITALIC, false));
         lore.add(m.get("gui-brand-hint").decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
@@ -713,7 +722,9 @@ public final class VeneerGui implements Listener {
 
     private void openGrim(Player player, int pageNum) {
         Messages m = plugin.messages().in(player);
-        List<GrimViolationTracker.Violation> all = grimTracker.getRecent(PAGE_SIZE * 10);
+        Set<String> hidden = Extensions.hiddenMenuNames();
+        List<GrimViolationTracker.Violation> all = grimTracker.getRecent(PAGE_SIZE * 10).stream()
+                .filter(v -> !hidden.contains(v.playerName().toLowerCase(Locale.ROOT))).toList();
         int from = pageNum * PAGE_SIZE, to = Math.min(from + PAGE_SIZE, all.size());
         List<GrimViolationTracker.Violation> violations = from < all.size() ? all.subList(from, to) : List.of();
 
@@ -745,7 +756,8 @@ public final class VeneerGui implements Listener {
     // ── Channels page ─────────────────────────────────────────────────────────
 
     private void openChannels(Player player, int pageNum) {
-        load(player, () -> plugin.database().players().getChannelGroups(PAGE_SIZE + 1, pageNum * PAGE_SIZE),
+        Set<String> hidden = Extensions.hiddenMenuNames();
+        load(player, () -> plugin.database().players().getChannelGroups(PAGE_SIZE + 1, pageNum * PAGE_SIZE, hidden),
                 rows -> showChannels(player, pageNum, rows));
     }
 
@@ -759,6 +771,7 @@ public final class VeneerGui implements Listener {
         // Index online players by their channel set for kick support
         Map<String, List<Player>> onlineByChannels = new HashMap<>();
         for (Player p : plugin.getServer().getOnlinePlayers()) {
+            if (!Extensions.menuVisible(p.getName())) continue;
             PlayerProfile profile = plugin.profileOf(p.getUniqueId());
             if (profile == null) continue;
             String key = String.join(",", new java.util.TreeSet<>(profile.getChannels()));
@@ -859,6 +872,11 @@ public final class VeneerGui implements Listener {
     }
 
     private void press(Player player, VeneerMenuHolder holder, int slot, Click click) {
+        if ((holder.page() == Page.PLAYER_INFO || holder.page() == Page.CONFIRM_DELETE
+                || holder.page() == Page.BROWSERS) && !Extensions.menuVisible(holder.query())) {
+            player.closeInventory();
+            return;
+        }
         switch (holder.page()) {
             case MAIN        -> handleMain(player, slot, click);
             case PLAYERS     -> handlePlayers(player, holder, slot, click.item());
@@ -1010,13 +1028,16 @@ public final class VeneerGui implements Listener {
             // Kick online players with this channel group
             int kicked = 0;
             for (Player p : List.copyOf(plugin.getServer().getOnlinePlayers())) {
+                if (!Extensions.menuVisible(p.getName())) continue;
                 PlayerProfile profile = plugin.profileOf(p.getUniqueId());
                 if (profile == null) continue;
                 String key = String.join(",", new java.util.TreeSet<>(profile.getChannels()));
                 if (channelKey.equals(key)) {
                     // Folia: each player is kicked on their own region thread
                     Component reason = plugin.messages().in(p).get("gui-channel-kick-reason");
-                    FoliaScheduler.runAtEntity(plugin, p, () -> p.kick(reason));
+                    FoliaScheduler.runAtEntity(plugin, p, () -> {
+                        if (Extensions.menuVisible(p.getName())) p.kick(reason);
+                    });
                     kicked++;
                 }
             }

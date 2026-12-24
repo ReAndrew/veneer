@@ -20,6 +20,13 @@ final class Rows {
 
     private Rows() {}
 
+    // One bound JSON array avoids SQLite's parameter limit for large rosters.
+    static String hiddenNames(Collection<String> names) {
+        var array = new com.google.gson.JsonArray();
+        for (String name : names) array.add(lower(name));
+        return array.toString();
+    }
+
     static Map<String, Object> toMap(ResultSet rs) throws SQLException {
         Map<String, Object> row = new LinkedHashMap<>();
         ResultSetMetaData meta = rs.getMetaData();

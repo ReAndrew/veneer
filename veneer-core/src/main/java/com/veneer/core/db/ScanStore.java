@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Mod scans ("hack") and language checks ("lang") with their per-mod / per-key results. */
 public final class ScanStore {
@@ -135,6 +136,10 @@ public final class ScanStore {
      * account's scans. Each row carries its {@code results}.
      */
     public List<Map<String, Object>> getRecentScans(String type, int limit, int offset, Boolean detected, String player) {
+        return getRecentScans(type, limit, offset, detected, player, Set.of());
+    }
+
+    public List<Map<String, Object>> getRecentScans(String type, int limit, int offset, Boolean detected, String player, Set<String> hidden) {
         StringBuilder sql = new StringBuilder("SELECT * FROM scans WHERE 1=1");
         List<Object> args = new ArrayList<>();
         if (type != null) { sql.append(" AND type = ?"); args.add(type); }
@@ -143,6 +148,10 @@ public final class ScanStore {
             sql.append(" AND (target_uuid = ? OR LOWER(target_name) = ?)");
             args.add(player);
             args.add(Rows.lower(player));
+        }
+        if (!hidden.isEmpty()) {
+            sql.append(" AND LOWER(target_name) NOT IN (SELECT value FROM json_each(?))");
+            args.add(Rows.hiddenNames(hidden));
         }
         sql.append(" ORDER BY timestamp DESC LIMIT ? OFFSET ?");
         args.add(limit);

@@ -165,6 +165,26 @@ class StorageTest {
     }
 
     @Test
+    void hiddenAccountsAreExcludedBeforePagingAndChannelCounts() {
+        var players = storage.players();
+        for (String name : List.of("Alice", "Alex", "AlBot")) {
+            players.recordJoin(name, name, "127.0.0.1");
+            players.recordClient(name, name, "vanilla", List.of("test:channel"));
+            storage.scans().saveScanWithResults("hack", name, name, "staff", null, true, results("test=DETECTED"));
+        }
+        var hidden = Set.of("albot");
+        var first = players.listPlayers(1, 0, hidden);
+        var second = players.listPlayers(1, 1, hidden);
+        assertEquals(Set.of("Alice", "Alex"), Set.of(first.get(0).get("name"), second.get(0).get("name")));
+        assertTrue(players.listPlayers(1, 2, hidden).isEmpty());
+        assertEquals(2, players.searchPlayers("AL", 10, 0, hidden).size());
+        assertTrue(players.searchPlayers("albot", 10, 0, hidden).isEmpty());
+        assertEquals(2, players.getChannelGroups(10, 0, hidden).get(0).get("player_count"));
+        assertEquals(2, storage.scans().getRecentScans(null, 10, 0, true, null, hidden).size());
+        assertEquals(3, players.listPlayers(10, 0).size());
+    }
+
+    @Test
     void scanFiltersByPlayerInAnyCaseAndByDetection() {
         storage.scans().saveScanWithResults("hack", "Alice", "u-a", "staff", null, true, results("meteor=DETECTED"));
         storage.scans().saveScanWithResults("hack", "Alice", "u-a", "staff", null, false, results("meteor=NOT_DETECTED"));

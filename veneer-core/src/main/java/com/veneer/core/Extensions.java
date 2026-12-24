@@ -6,6 +6,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Level;
 
@@ -40,6 +43,27 @@ public final class Extensions {
 
     public static boolean visible(Player player) {
         return !any(provider -> provider.hideFromLists(player));
+    }
+
+    public static boolean menuVisible(String name) {
+        if (name == null) return false;
+        Player online = Bukkit.getPlayerExact(name);
+        return (online == null || visible(online))
+                && !any(provider -> provider.hiddenMenuNames().contains(name.toLowerCase(Locale.ROOT)));
+    }
+
+    /** Snapshot Bukkit state before the database query runs asynchronously. */
+    public static Set<String> hiddenMenuNames() {
+        Set<String> hidden = new HashSet<>();
+        any(provider -> {
+            for (String name : provider.hiddenMenuNames()) hidden.add(name.toLowerCase(Locale.ROOT));
+            return false;
+        });
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            String name = player.getName().toLowerCase(Locale.ROOT);
+            if (!hidden.contains(name) && !visible(player)) hidden.add(name);
+        }
+        return Set.copyOf(hidden);
     }
 
     public static void report(CommandSender sender, Player player) {

@@ -271,7 +271,7 @@ veneer-latest-ahead: "{prefix}<aqua>Эта сборка ({current}) новее �
 # Item names and lore are MiniMessage without {prefix}; chat lines (kicked, none-online) have it.
 # Placeholders: {date}, {player}, {brand}, {count}, {mods}, {type}, {checker}, {check}, {verbose}, {h}, {v}, {players}, {channels}.
 # ======================================================================
-gui-chest-title: "{prefix}<dark_aqua><bold>Veneer</bold></dark_aqua>"
+gui-chest-title: "{prefix}<dark_aqua><bold>Главное меню</bold></dark_aqua>"
 gui-module-spoof: "Spoof"
 gui-module-hacks: "Hacks"
 gui-module-rptrack: "RPTrack"

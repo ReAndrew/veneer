@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 
 /** Accounts: the addresses they joined from, their last client, skin, and look-ups by name. */
@@ -170,6 +171,10 @@ public final class PlayerStore {
 
     /** As above, skipping the first {@code offset} accounts: the next pages of a search. */
     public List<Map<String, Object>> searchPlayers(String prefix, int limit, int offset) {
+        return searchPlayers(prefix, limit, offset, Set.of());
+    }
+
+    public List<Map<String, Object>> searchPlayers(String prefix, int limit, int offset, Set<String> hidden) {
         String lo = Rows.lower(prefix);
         char last = lo.isEmpty() ? 0 : lo.charAt(lo.length() - 1);
         // A prefix is a range of the LOWER(name) indexes: [prefix, prefix with its last letter + 1). LIKE on an
@@ -181,7 +186,8 @@ public final class PlayerStore {
                     SELECT name, uuid, last_seen AS ts FROM joins WHERE LOWER(name)%1$s
                     UNION ALL SELECT target_name, target_uuid, timestamp FROM scans WHERE LOWER(target_name)%2$s
                     UNION ALL SELECT name, uuid, updated FROM clients WHERE LOWER(name)%1$s
-                ) GROUP BY LOWER(name) ORDER BY last_seen DESC, LOWER(name) LIMIT ? OFFSET ?""".formatted(
+                ) WHERE LOWER(name) NOT IN (SELECT value FROM json_each(?))
+                GROUP BY LOWER(name) ORDER BY last_seen DESC, LOWER(name) LIMIT ? OFFSET ?""".formatted(
                 cond.formatted("name"), cond.formatted("target_name"));
         String like = lo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         String hi = range ? lo.substring(0, lo.length() - 1) + (char) (last + 1) : null;
@@ -192,6 +198,7 @@ public final class PlayerStore {
                     if (range) { ps.setString(i++, lo); ps.setString(i++, hi); }
                     else ps.setString(i++, like);
                 }
+                ps.setString(i++, Rows.hiddenNames(hidden));
                 ps.setInt(i++, limit);
                 ps.setInt(i, Math.max(0, offset));
                 return Rows.all(ps);
@@ -253,11 +260,16 @@ public final class PlayerStore {
 
     /** Known accounts, most recently active first: uuid, name (the latest one) and last activity. */
     public List<Map<String, Object>> listPlayers(int limit, int offset) {
+        return listPlayers(limit, offset, Set.of());
+    }
+
+    public List<Map<String, Object>> listPlayers(int limit, int offset, Set<String> hidden) {
         return db.read("listPlayers", new ArrayList<>(), c -> {
             try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT uuid, name, last_seen FROM accounts ORDER BY last_seen DESC LIMIT ? OFFSET ?")) {
-                ps.setInt(1, limit);
-                ps.setInt(2, Math.max(0, offset));
+                    "SELECT uuid, name, last_seen FROM accounts WHERE LOWER(name) NOT IN (SELECT value FROM json_each(?)) ORDER BY last_seen DESC, uuid LIMIT ? OFFSET ?")) {
+                ps.setString(1, Rows.hiddenNames(hidden));
+                ps.setInt(2, limit);
+                ps.setInt(3, Math.max(0, offset));
                 return Rows.all(ps);
             }
         });
@@ -265,15 +277,20 @@ public final class PlayerStore {
 
     /** Distinct channel groups seen across all clients, ordered by player count. */
     public List<Map<String, Object>> getChannelGroups(int limit, int offset) {
+        return getChannelGroups(limit, offset, Set.of());
+    }
+
+    public List<Map<String, Object>> getChannelGroups(int limit, int offset, Set<String> hidden) {
         return db.read("getChannelGroups", new ArrayList<>(), c -> {
             List<Map<String, Object>> list = new ArrayList<>();
             try (PreparedStatement ps = c.prepareStatement("""
                     SELECT channels, COUNT(DISTINCT uuid) AS player_count, MAX(updated) AS last_seen
-                    FROM clients WHERE channels != ''
+                    FROM clients WHERE channels != '' AND LOWER(name) NOT IN (SELECT value FROM json_each(?))
                     GROUP BY channels ORDER BY player_count DESC, last_seen DESC
                     LIMIT ? OFFSET ?""")) {
-                ps.setInt(1, limit);
-                ps.setInt(2, Math.max(0, offset));
+                ps.setString(1, Rows.hiddenNames(hidden));
+                ps.setInt(2, limit);
+                ps.setInt(3, Math.max(0, offset));
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         Map<String, Object> row = new LinkedHashMap<>();

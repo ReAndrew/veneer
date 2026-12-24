@@ -133,6 +133,10 @@ public class Messages {
     private FileConfiguration file() {
         return shared.files.computeIfAbsent(language(), code -> {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "messages/" + code + ".yml"));
+            if (("ru".equals(code) || "en".equals(code))
+                    && "{prefix}<dark_aqua><bold>Veneer</bold></dark_aqua>".equals(yaml.getString("gui-chest-title"))) {
+                yaml.set("gui-chest-title", null);
+            }
             if ("ru".equals(code)) useTranslatedDefaults(yaml, bundled("en.yml"));
             yaml.setDefaults(bundled(code + ".yml"));
             return yaml;

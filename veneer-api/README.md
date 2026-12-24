@@ -65,7 +65,12 @@ attempt, including retries. The initiator can be null. Respect isAsynchronous()
 and the server's region threading rules.
 
 Implement `VeneerProvider` to supply optional report lines and filter online
-names from command suggestions and the web list. In your plugin's onEnable use
+names from command suggestions, inventory menus and the web list.
+Return an immutable set of lowercase names from `hiddenMenuNames()` to
+exclude offline accounts from inventory pages as well. Veneer reads this
+snapshot before querying the database. Keep both callbacks free of I/O.
+
+In your plugin's onEnable use
 
 ```java
 getServer().getServicesManager().register(VeneerProvider.class, provider,
