@@ -130,6 +130,10 @@ debug: false                          # log every step; also turns on the experi
 
 > **Privacy:** this is covert tracking of players. Disclose it in your server rules or privacy policy. The ExploitPreventer mod blocks the probes, so the absence of a match proves nothing.
 
+## Java API
+
+[Read player profiles and module status from other Bukkit plugins](veneer-api/README.md).
+
 ## Build
 
 ```

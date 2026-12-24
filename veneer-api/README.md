@@ -1,0 +1,55 @@
+# Veneer Java API v1
+
+Use Java 21 and a Full or Lite build containing this API. Only the plugin goes in
+the server plugins directory. Keep the API jar on the compile classpath only.
+For Gradle Kotlin DSL, copy the API jar into your project's libs folder and use
+
+```kotlin
+dependencies {
+    compileOnly(files("libs/veneer-api-1.0.2.jar"))
+}
+```
+
+For Maven, run `mvn -pl veneer-api -am install` in the Veneer checkout and add
+
+```xml
+<dependency>
+    <groupId>com.veneer</groupId>
+    <artifactId>veneer-api</artifactId>
+    <version>1.0.2</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+Declare `depend: [Veneer]` in your plugin.yml so Bukkit loads the service provider
+first. Do not shade the API classes. Bukkit uses the class identity for lookup.
+
+```java
+import com.veneer.api.VeneerApi;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+import java.util.UUID;
+
+public final class Example extends JavaPlugin {
+    public void inspect(UUID id) {
+        VeneerApi api = Bukkit.getServicesManager().load(VeneerApi.class);
+        if (api == null || api.apiVersion() != 1) return;
+        api.profile(id).ifPresent(profile ->
+            getLogger().info(id + " loader=" + profile.clientType()
+                + " protocol mismatch=" + profile.protocolMismatch()));
+    }
+}
+```
+
+Call inspect from a command or after login. A missing profile means there is no
+current record. A profile may still be incomplete. Read again for new data.
+Each snapshot includes the profile creation time, brand, loader estimate, channels,
+language, observed and claimed versions and check results. Strings can be null.
+Treat client-supplied values as untrusted. VANILLA is also the initial estimate
+when no channels have arrived. UNKNOWN indicates an unresolved check.
+DETECTED means the named condition holds, so brandPresent and languagePresent
+indicate available data. No single result establishes cheating.
+
+Use api.runningModules() for the immutable set of started module IDs.
+Service registration lasts from startup through disable. Resolve the service
+again after a reload and discard old references.

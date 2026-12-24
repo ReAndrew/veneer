@@ -21,6 +21,7 @@
         veneer-plugin   the Bukkit plugin itself: wires the modules, /veneer, the chest GUI; builds the jars
     -->
     <modules>
+        <module>veneer-api</module>
         <module>veneer-core</module>
         <module>veneer-hacks</module>
         <module>veneer-spoof</module>

@@ -16,6 +16,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>com.veneer</groupId>
+            <artifactId>veneer-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.github.retrooper</groupId>
             <artifactId>packetevents-spigot</artifactId>
             <scope>provided</scope>

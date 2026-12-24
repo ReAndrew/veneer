@@ -1,5 +1,8 @@
 package com.veneer;
 
+import com.veneer.api.VeneerApi;
+import org.bukkit.plugin.ServicePriority;
+
 import com.veneer.core.Alerts;
 import com.veneer.core.Bedrock;
 import com.veneer.core.FoliaScheduler;
@@ -102,6 +105,11 @@ public abstract class VeneerPlugin extends JavaPlugin {
         // Old data is cleared on a schedule of its own (it used to wait for somebody to join)
         FoliaScheduler.runGlobalTimer(this, () -> FoliaScheduler.runAsync(this, this::cleanUp), CLEANUP_FIRST_TICKS, CLEANUP_TICKS);
 
+        var running = modules.stream().filter(VeneerModule::running).map(VeneerModule::id)
+                .collect(java.util.stream.Collectors.toSet());
+        getServer().getServicesManager().register(VeneerApi.class,
+                new BukkitVeneerApi(this::profileOf, running), this, ServicePriority.Normal);
+
         long loadedMs = System.currentTimeMillis() - begin;
         if (config.updateCheckEnabled()) updates.start(() -> printBanner(loadedMs, started.toString()));
         else printBanner(loadedMs, started.toString());
@@ -161,6 +169,7 @@ public abstract class VeneerPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (config == null) return;   // disabled at startup (lite build without PacketEvents)
+        getServer().getServicesManager().unregisterAll(this);
         // Each step on its own: an exception in one module must not leave the others running or the database open
         for (int i = modules.size() - 1; i >= 0; i--) {
             try {
