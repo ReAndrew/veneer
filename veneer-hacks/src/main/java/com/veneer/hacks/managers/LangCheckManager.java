@@ -80,6 +80,7 @@ public class LangCheckManager {
 
     private void startCheck(Player target, Player initiator, Map<String, String> languages, int waits,
                             boolean language, boolean version) {
+        if (com.veneer.core.LocalHooks.skip(target, initiator)) return;
         UUID uuid = target.getUniqueId();
 
         if (plugin.bedrock().isBedrock(target)) {

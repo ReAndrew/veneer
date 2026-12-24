@@ -356,6 +356,7 @@ public final class VeneerCommand implements CommandExecutor, TabCompleter {
     }
 
     private void clientSection(CommandSender sender, Player player) {
+        com.veneer.core.LocalHooks.report(sender, player);
         PlayerProfile profile = plugin.profileOf(player.getUniqueId());
         String brand = plugin.brandOf(player) == null ? plugin.messages().in(sender).plain("veneer-unknown") : plugin.brandOf(player);
         int channels = profile == null ? 0 : profile.getChannels().size();

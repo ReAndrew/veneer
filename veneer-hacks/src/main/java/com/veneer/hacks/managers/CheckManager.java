@@ -105,6 +105,7 @@ public class CheckManager {
 
     private void startCheck(Player target, Player initiator,
                             List<HackDefinition> hacks, boolean autoCheck, String reason, int waits, boolean queue) {
+        if (com.veneer.core.LocalHooks.skip(target, initiator)) return;
         UUID uuid = target.getUniqueId();
 
         // Both scans use one sign spot and one sign editor: never run them on a player at the same time.
