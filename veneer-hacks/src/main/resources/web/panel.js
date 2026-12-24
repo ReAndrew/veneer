@@ -1377,6 +1377,16 @@
         [16, 8], [0, 8], [8, 0], [16, 0], [8, 8], [24, 8]
       ];
 
+      // The face is local +Z. Apply yaw in camera space so orbiting cannot tilt the head.
+      function orientHead(node, camera, yaw) {
+        const cube = node._cube;
+        if (!cube) return;
+        cube.quaternion.copy(camera.quaternion);
+        if (yaw) cube.rotateY(yaw);
+        if (node._frame) node._frame.quaternion.copy(cube.quaternion);
+        if (node._hit) node._hit.quaternion.copy(cube.quaternion);
+      }
+
       function textSprite(text, height, colour) {
         if (typeof THREE === 'undefined') return { visible: false };
         const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -1583,9 +1593,8 @@
           box.appendChild(dbgBox);
 
           selected = null; hover = null; fitted = false;
-          let framed = false, cameraMovedAt = 0;
+          let framed = false, selectedAt = 0;
           const flatView = !!(g2d && g2d.checked);
-          const faceM = new THREE.Matrix4(), faceQ = new THREE.Quaternion(), faceUp = new THREE.Vector3(0, 1, 0), faceFrom = new THREE.Vector3();
           card.style.display = 'none';
 
           graph3d = ForceGraph3D({controlType: 'orbit'})(box)
@@ -1664,6 +1673,7 @@
           const select = async n => {
             if (n && n === selected) n = null;
             selected = n;
+            selectedAt = performance.now();
             if (n) groupRoot = n.id;
             if (!n) { card.style.display = 'none'; fit(700, 'back to overview'); return; }
             const d = n.x === undefined ? null : n;
@@ -1760,15 +1770,9 @@
               if (!target) focus = null;
               else if (Number.isFinite(target.x)) { focus = null; fitted = true; select(target); }
             }
-            const now = performance.now();
-            // The heads turn to the viewer a moment after the camera stops, not while it moves
             const viewCam = graph3d.camera();
-            if (!faceFrom.equals(viewCam.position)) { faceFrom.copy(viewCam.position); cameraMovedAt = now; }
-            const settled = now - cameraMovedAt > 1000;
-            // Upright on the screen, whatever the angle: the camera's up, not the world's
-            faceUp.set(0, 1, 0).applyQuaternion(viewCam.quaternion);
-            const dt = (now - (lastLog || now)) / 1000;
-            lastLog = now;
+            const yaw = selected && !flatView
+              ? Math.sin((performance.now() - selectedAt) * 0.0012) * Math.PI / 12 : 0;
 
             links.forEach(l => {
               if (l._label) {
@@ -1789,24 +1793,14 @@
               const obj = n.__threeObj;
               const want = Math.max(selected === n ? 1.8 : 1, hit ? searchScale : 1);
               if (obj) { const k = obj.scale.x + (want - obj.scale.x) * 0.15; obj.scale.setScalar(k); }
-              if (n._hit) n._hit.quaternion.set(0, 0, 0, 1);
-              if (n._cube) {
-                const r = n._cube.rotation;
-                if (selected === n) r.y += dt * 0.7;
-                else if (settled && obj) {
-                  // A flat map is seen head-on, so there the heads simply stay straight
-                  if (flatView) faceQ.identity();
-                  else faceQ.setFromRotationMatrix(faceM.lookAt(viewCam.position, obj.position, faceUp));
-                  n._cube.quaternion.slerp(faceQ, Math.min(1, dt * 4));
-                }
-              }
-              if (n._frame && n._cube) n._frame.quaternion.copy(n._cube.quaternion);
+              orientHead(n, viewCam, n === selected ? yaw : 0);
               if (n._frame) n._frame.material.color.set(hit ? 0xfacc15 : nodeColour(n));
             });
 
             const cp = graph3d.camera().position;
             if (lastCam && Date.now() > ownMoveUntil && Date.now() - lastLog > 250 &&
                 Math.hypot(cp.x - lastCam.x, cp.y - lastCam.y, cp.z - lastCam.z) > 0.5) {
+              lastLog = Date.now();
               dbg('camera moved by controls: ' + v3(lastCam) + ' -> ' + v3(cp));
             }
             lastCam = {x: cp.x, y: cp.y, z: cp.z};
