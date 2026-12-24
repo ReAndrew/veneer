@@ -1,5 +1,6 @@
 package com.veneer.hacks.managers;
 
+import com.veneer.core.Extensions;
 import com.google.gson.JsonParser;
 import com.veneer.hacks.HacksModule;
 import com.google.gson.Gson;
@@ -120,6 +121,7 @@ public class WebServerManager {
     private void updatePlayerCache() {
         List<Map<String, Object>> list = new ArrayList<>();
         for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!Extensions.visible(p)) continue;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", p.getName());
             m.put("uuid", p.getUniqueId().toString());

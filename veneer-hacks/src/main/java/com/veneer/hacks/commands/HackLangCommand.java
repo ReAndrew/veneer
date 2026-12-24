@@ -1,5 +1,6 @@
 package com.veneer.hacks.commands;
 
+import com.veneer.core.Extensions;
 import com.veneer.hacks.HacksModule;
 import com.veneer.VeneerPlugin;
 import org.bukkit.Bukkit;
@@ -73,7 +74,7 @@ public class HackLangCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission("veneer.hacks.lang")) return List.of();
         if (args.length == 1)
-            return Bukkit.getOnlinePlayers().stream()
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible)
                     .map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());

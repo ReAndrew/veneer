@@ -1,5 +1,6 @@
 package com.veneer.spoof.commands;
 
+import com.veneer.core.Extensions;
 import com.veneer.spoof.SpoofModule;
 import com.veneer.VeneerPlugin;
 import com.veneer.core.Messages;
@@ -669,7 +670,7 @@ public class SpoofCommand implements CommandExecutor, TabCompleter {
                 args[0].equalsIgnoreCase("brand") ||
                 args[0].equalsIgnoreCase("check") ||
                 args[0].equalsIgnoreCase("runcheck")) {
-                completions.addAll(Bukkit.getOnlinePlayers().stream()
+                completions.addAll(Bukkit.getOnlinePlayers().stream().filter(Extensions::visible)
                         .map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(partialArg))
                         .collect(Collectors.toList()));

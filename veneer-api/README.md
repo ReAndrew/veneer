@@ -53,3 +53,24 @@ indicate available data. No single result establishes cheating.
 Use api.runningModules() for the immutable set of started module IDs.
 Service registration lasts from startup through disable. Resolve the service
 again after a reload and discard old references.
+
+## Extending Veneer
+
+Compile against the API from the same build and declare a dependency on Veneer.
+Register a Bukkit listener for `VeneerCheckEvent` to cancel mod, language or
+protocol scans before they start. Check getKind() and getTarget() for each
+attempt, including retries. The initiator can be null. Respect isAsynchronous()
+and the server's region threading rules.
+
+Implement `VeneerProvider` to supply optional report lines and filter online
+names from command suggestions and the web list. In your plugin's onEnable use
+
+```java
+getServer().getServicesManager().register(VeneerProvider.class, provider,
+        this, ServicePriority.Normal);
+```
+
+All active providers can append report lines. A single hideFromLists result of
+true hides that entry. This filter has no effect on scan permissions or stored
+history. Unregister your services on disable. Neither extension requires a
+provider to be installed for normal Veneer operation.

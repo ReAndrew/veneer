@@ -1,5 +1,6 @@
 package com.veneer.hacks.managers;
 
+import com.veneer.core.Extensions;
 import com.veneer.hacks.HacksModule;
 import com.veneer.core.Messages;
 import com.veneer.VeneerPlugin;
@@ -118,6 +119,7 @@ public class CheckManager {
 
     private void startCheck(Player target, Player initiator,
                             List<HackDefinition> hacks, boolean autoCheck, String reason, int waits, boolean queue) {
+        if (Extensions.cancelMods(target, initiator)) return;
         UUID uuid = target.getUniqueId();
 
         // Both scans use one sign spot and one sign editor: never run them on a player at the same time.

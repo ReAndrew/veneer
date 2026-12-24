@@ -1,5 +1,6 @@
 package com.veneer.app;
 
+import com.veneer.core.Extensions;
 import com.veneer.VeneerPlugin;
 import com.veneer.core.*;
 import com.veneer.hacks.HackResult;
@@ -356,6 +357,7 @@ public final class VeneerCommand implements CommandExecutor, TabCompleter {
     }
 
     private void clientSection(CommandSender sender, Player player) {
+        Extensions.report(sender, player);
         PlayerProfile profile = plugin.profileOf(player.getUniqueId());
         String brand = plugin.brandOf(player) == null ? plugin.messages().in(sender).plain("veneer-unknown") : plugin.brandOf(player);
         int channels = profile == null ? 0 : profile.getChannels().size();
@@ -457,7 +459,7 @@ public final class VeneerCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && (sub.equals("info") || sub.equals("player") || sub.equals("p")
                 || sub.equals("find") || sub.equals("check"))
                 && allowed(sender, SUB_PERMISSIONS.get(sub.equals("p") ? "player" : sub)))
-            return Bukkit.getOnlinePlayers().stream().filter(p -> !(sender instanceof Player viewer) || viewer.canSee(p)).map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible).filter(p -> !(sender instanceof Player viewer) || viewer.canSee(p)).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && sub.equals("alerts") && sender.hasPermission(Alerts.PERMISSION))
             return List.of("toggle");

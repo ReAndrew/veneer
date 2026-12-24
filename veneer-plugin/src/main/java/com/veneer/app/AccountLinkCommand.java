@@ -1,5 +1,6 @@
 package com.veneer.app;
 
+import com.veneer.core.Extensions;
 import com.veneer.VeneerPlugin;
 import com.veneer.core.FoliaScheduler;
 import org.bukkit.Bukkit;
@@ -63,13 +64,13 @@ public class AccountLinkCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length == 1)
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
         if (args.length == 2 && args[0].equalsIgnoreCase("unlink"))
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
         if (args.length == 3 && args[0].equalsIgnoreCase("unlink"))
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
         return List.of();
     }

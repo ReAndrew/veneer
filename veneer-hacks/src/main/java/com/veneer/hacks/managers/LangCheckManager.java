@@ -1,5 +1,6 @@
 package com.veneer.hacks.managers;
 
+import com.veneer.core.Extensions;
 import com.veneer.hacks.HacksModule;
 import com.veneer.core.Messages;
 import com.veneer.VeneerPlugin;
@@ -95,6 +96,7 @@ public class LangCheckManager {
 
     private void startCheck(Player target, Player initiator, Map<String, String> languages, int waits,
                             boolean language, boolean version) {
+        if (Extensions.cancelLanguage(target, initiator, language, version)) return;
         UUID uuid = target.getUniqueId();
 
         if (plugin.bedrock().isBedrock(target)) {

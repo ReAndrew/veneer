@@ -1,5 +1,6 @@
 package com.veneer.hacks.commands;
 
+import com.veneer.core.Extensions;
 import com.veneer.VeneerPlugin;
 import com.veneer.core.FoliaScheduler;
 import com.veneer.hacks.HacksModule;
@@ -240,7 +241,7 @@ public class HackEditorCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1)
             return List.of("new", "links", "unauth", "block", "unblock").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && !args[0].equalsIgnoreCase("new"))
-            return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(Extensions::visible).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }
