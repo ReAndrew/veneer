@@ -265,8 +265,13 @@ public class AlertManager {
         if ("VANILLA_WITH_CHANNELS".equals(violationType)
                 && "&8[&cVeneer&8] &e%player% flagged! &cVanilla client with plugin channels".equals(alertTemplate)) {
             String name = player.getName();
-            plugin.alerts().sendToPlayers(m -> m.with("spoof-vanilla-alert",
-                    "player", name, "reason", m.plain("spoof-reason-vanilla-channels")));
+            if ("vanilla".equalsIgnoreCase(brand)) {
+                plugin.alerts().sendToPlayers(m -> m.with("spoof-flag-alert",
+                        "player", name, "flag", "FakeVanilla"));
+            } else {
+                plugin.alerts().sendToPlayers(m -> m.with("spoof-vanilla-alert",
+                        "player", name, "reason", m.plain("spoof-reason-vanilla-channels")));
+            }
         } else {
             sendAlertToRecipients(playerAlert);
         }
