@@ -34,6 +34,13 @@ hackcheck-no-valid: "{prefix}<red>No valid hacks to check.</red>"
 # check-result-line: {hack}, {result}. The result texts are shown as they are; the words match the values kept in the history database.
 # check-nothing-found is shown when every mod was clean and hide-clean is on; check-channels shows {channels} when show-channels is on.
 # ======================================================================
+check-label-exploit-preventer: "ExploitPreventer"
+check-label-fake-player: "FakePlayer"
+check-label-brand: "Brand"
+check-label-language: "Language"
+check-label-protocol: "Protocol Version"
+spoof-vanilla-alert: "{prefix}<yellow>{player} flagged! <red>{reason}"
+spoof-vanilla-console: "%player% flagged! %reason%"
 check-translation-header: "{prefix}<gray>  Translation Detect:"
 check-result-line: "{prefix}  <white>{hack}<gray>: {result}"
 result-detected: "<red>DETECTED"

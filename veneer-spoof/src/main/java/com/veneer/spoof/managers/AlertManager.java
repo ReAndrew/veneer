@@ -197,6 +197,9 @@ public class AlertManager {
             case "VANILLA_WITH_CHANNELS" -> {
                 alertTemplate = config.getVanillaCheckAlertMessage();
                 consoleAlertTemplate = config.getVanillaCheckConsoleAlertMessage();
+                if ("%player% flagged! Vanilla client with plugin channels".equals(consoleAlertTemplate)) {
+                    consoleAlertTemplate = plugin.messages().getRaw("spoof-vanilla-console");
+                }
                 sendDiscordAlert = config.isVanillaCheckDiscordAlertEnabled();
             }
             case "NON_VANILLA_WITH_CHANNELS" -> {
@@ -259,7 +262,14 @@ public class AlertManager {
         plugin.getLogger().info(consoleAlert);
 
         // Notify players with permission using our optimized list
-        sendAlertToRecipients(playerAlert);
+        if ("VANILLA_WITH_CHANNELS".equals(violationType)
+                && "&8[&cVeneer&8] &e%player% flagged! &cVanilla client with plugin channels".equals(alertTemplate)) {
+            String name = player.getName();
+            plugin.alerts().sendToPlayers(m -> m.with("spoof-vanilla-alert",
+                    "player", name, "reason", m.plain("spoof-reason-vanilla-channels")));
+        } else {
+            sendAlertToRecipients(playerAlert);
+        }
 
         // Send to Discord if enabled and this type should send alerts
         if (config.isDiscordWebhookEnabled() && sendDiscordAlert) {

@@ -133,9 +133,24 @@ public class Messages {
     private FileConfiguration file() {
         return shared.files.computeIfAbsent(language(), code -> {
             YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), "messages/" + code + ".yml"));
+            if ("ru".equals(code)) useTranslatedDefaults(yaml, bundled("en.yml"));
             yaml.setDefaults(bundled(code + ".yml"));
             return yaml;
         });
+    }
+
+    // Existing installs copied English scan strings into ru.yml. Drop only stock values
+    // in memory so the current Russian defaults apply without rewriting the admin's file.
+    static void useTranslatedDefaults(YamlConfiguration yaml, YamlConfiguration english) {
+        for (String key : yaml.getKeys(false)) {
+            if ((key.startsWith("result-") || key.startsWith("verdict-")
+                    || key.equals("check-translation-header") || key.equals("check-brand"))
+                    && yaml.isString(key) && yaml.getString(key).equals(english.getString(key))) {
+                yaml.set(key, null);
+            }
+        }
+        if ("{prefix}<yellow>DoubleCheck<gray>: <white>{player} <gray>помечен — запуск повторной проверки..."
+                .equals(yaml.getString("doublecheck"))) yaml.set("doublecheck", null);
     }
 
     /** The jar's copy of a language file laid over the jar's en.yml, so a key an edited file lacks still resolves. */

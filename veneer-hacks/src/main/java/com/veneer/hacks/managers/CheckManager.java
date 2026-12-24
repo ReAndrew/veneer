@@ -559,14 +559,14 @@ public class CheckManager {
 
     private void sendVerdicts(CheckPlayerData data, com.veneer.core.PlayerProfile profile) {
         var ep = profile.exploitPreventerVerdict();
-        verdictLine(data, "ExploitPreventer", ep == com.veneer.core.Verdict.DETECTED ? "verdict-warning" : verdictKey(ep), null);
-        verdictLine(data, "FakePlayer", verdictKey(profile.fakePlayerVerdict()), null);
+        verdictLine(data, "check-label-exploit-preventer", ep == com.veneer.core.Verdict.DETECTED ? "verdict-warning" : verdictKey(ep), null);
+        verdictLine(data, "check-label-fake-player", verdictKey(profile.fakePlayerVerdict()), null);
         // Plain facts rather than findings: the value itself is the answer
-        valueLine(data, "Brand", profile.getBrand(), "verdict-unknown");
+        valueLine(data, "check-label-brand", profile.getBrand(), "verdict-unknown");
         var language = profile.languageVerdict();
-        valueLine(data, "Language", profile.getLanguage(), verdictKey(language));
+        valueLine(data, "check-label-language", profile.getLanguage(), verdictKey(language));
         var protocol = profile.protocolVerdict();
-        verdictLine(data, "Protocol Version",
+        verdictLine(data, "check-label-protocol",
                 protocol == com.veneer.core.Verdict.DETECTED ? "verdict-mismatch"
                         : protocol == com.veneer.core.Verdict.NOT_DETECTED ? "verdict-match" : "verdict-unknown",
                 protocol == com.veneer.core.Verdict.DETECTED ? profile.getVersionReal() + " / " + profile.getVersionClaimed()
@@ -578,7 +578,7 @@ public class CheckManager {
     }
 
     private void valueLine(CheckPlayerData data, String check, String value, String missingKey) {
-        if (value != null) sendLine(data, m -> m.with("check-value-line", "check", check, "value", value));
+        if (value != null) sendLine(data, m -> m.with("check-value-line", "check", m.plain(check), "value", value));
         else verdictLine(data, check, missingKey, null);
     }
 
@@ -610,7 +610,7 @@ public class CheckManager {
 
     private void verdictLine(CheckPlayerData data, String check, String key, String detail) {
         String extra = detail == null ? "" : " (" + detail + ")";
-        sendLine(data, m -> m.with("check-verdict-line", "check", check, "verdict", m.raw(key), "detail", extra));
+        sendLine(data, m -> m.with("check-verdict-line", "check", m.plain(check), "verdict", m.raw(key), "detail", extra));
     }
 
     private void sendLine(CheckPlayerData data, Function<Messages, Component> line) {

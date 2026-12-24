@@ -21,7 +21,7 @@ update-available: "{prefix}<green>Доступен Veneer {latest}</green> <gray
 # ======================================================================
 check-started: "{prefix}<white>Запуск проверки игрока <yellow><click:run_command:'/veneer player {player}'><hover:show_text:'<gray>Open profile'>{player}</hover></click><white>..."
 check-complete: "{prefix}<white>Проверка игрока <yellow>{player}<white> завершена:"
-doublecheck: "{prefix}<yellow>DoubleCheck<gray>: <white>{player} <gray>помечен — запуск повторной проверки..."
+doublecheck: "{prefix}<yellow>Повторная проверка игрока <white>{player}<yellow>..."
 anticheat-trigger: "{prefix}<gray>Античит обнаружил <yellow><click:run_command:'/veneer player {player}'><hover:show_text:'<gray>Open profile'>{player}</hover></click><gray>. Запуск автоматической проверки..."
 join-check: "{prefix}<gray>Автоматическая проверка <yellow><click:run_command:'/veneer player {player}'><hover:show_text:'<gray>Open profile'>{player}</hover></click> <gray>при входе..."
 already-checking: "{prefix}<yellow>{player} <white>уже проходит проверку."
@@ -31,20 +31,27 @@ hackcheck-no-valid: "{prefix}<red>Нет допустимых читов для 
 
 # ======================================================================
 # MOD SCAN  (result block)
-# check-result-line: {hack}, {result}. The result texts are shown as they are; the words match the values kept in the history database.
+# check-result-line: {hack}, {result}. Display text only. Database values stay unchanged.
 # check-nothing-found is shown when every mod was clean and hide-clean is on; check-channels shows {channels} when show-channels is on.
 # ======================================================================
-check-translation-header: "{prefix}<gray>  Translation Detect:"
+check-label-exploit-preventer: "Защита от эксплойтов"
+check-label-fake-player: "Бот"
+check-label-brand: "Бренд клиента"
+check-label-language: "Язык"
+check-label-protocol: "Версия протокола"
+spoof-vanilla-alert: "{prefix}<yellow>У игрока {player} обнаружены признаки подмены клиента. <red>{reason}"
+spoof-vanilla-console: "У игрока %player% обнаружены признаки подмены клиента. %reason%"
+check-translation-header: "{prefix}<gray>  Проверка по ключам перевода:"
 check-result-line: "{prefix}  <white>{hack}<gray>: {result}"
-result-detected: "<red>DETECTED"
-result-not-detected: "<green>NOT_DETECTED"
-result-protected: "<yellow>PROTECTED"
-result-timeout: "<yellow>TIMEOUT"
-result-skipped: "<gray>SKIPPED"
-result-suspected: "<yellow>SUSPECTED"
+result-detected: "<red>Обнаружено"
+result-not-detected: "<green>Не обнаружено"
+result-protected: "<yellow>Проверка заблокирована"
+result-timeout: "<yellow>Время ожидания истекло"
+result-skipped: "<gray>Пропущено"
+result-suspected: "<yellow>Есть подозрение"
 check-nothing-found: "{prefix}<green>    Ничего не найдено"
 check-channels: "{prefix}<white>  Каналы<gray>: <aqua>{channels}"
-check-brand: "{prefix}<white>  Software<gray>: <yellow>{brand}"
+check-brand: "{prefix}<white>  Бренд клиента<gray>: <yellow>{brand}"
 
 # ======================================================================
 # LANGUAGE CHECK  (/hacklang)
@@ -401,9 +408,9 @@ check-ep-key: "{prefix}<yellow>Обнаружен Exploit Preventer:</yellow> <g
 check-ep-channel: "{prefix}<yellow>Обнаружен Exploit Preventer:</yellow> <gray>{hack} регистрирует канал, но скрывает перевод. Пропущено модов: {skipped}, их результат ничего бы не значил.</gray>"
 check-unsupported: "{prefix}<yellow>Проверка остановлена:</yellow> <gray>клиент не обрабатывает таблички. Пропущено модов: {skipped}.</gray>"
 check-verdict-line: "{prefix}  <white>{check}<gray>: {verdict}<gray>{detail}"
-verdict-detected: "<red>Detected</red>"
-verdict-not-detected: "<green>Not detected</green>"
-verdict-unknown: "<gray>Unknown</gray>"
+verdict-detected: "<red>Обнаружено</red>"
+verdict-not-detected: "<green>Не обнаружено</green>"
+verdict-unknown: "<gray>Неизвестно</gray>"
 version-check-result: "{prefix}<white>Версия <yellow>{player}<white>: <yellow>{result}"
 veneer-cmd-db: "удалить игрока, очистить старые данные или всю базу"
 veneer-db-usage: "{prefix}<red>Использование: /veneer db delete \\<игрок> | purge \\<дней> | clear confirm</red>"
@@ -414,9 +421,9 @@ veneer-db-cleared: "{prefix}<green>База игроков очищена, уд�
 
 check-channels-header: "{prefix}<white>  Каналы<gray>: "
 check-value-line: "{prefix}  <white>{check}<gray>: <white>{value}"
-verdict-warning: "<yellow>Detected</yellow>"
-verdict-mismatch: "<yellow>Mismatch</yellow>"
-verdict-match: "<green>Match</green>"
+verdict-warning: "<yellow>Обнаружено</yellow>"
+verdict-mismatch: "<yellow>Не совпадает</yellow>"
+verdict-match: "<green>Совпадает</green>"
 editor-link: "{prefix}<aqua><click:open_url:'{url}'><hover:show_text:'<gray>{url}</gray>'>Нажмите, чтобы открыть веб-панель</hover></click>"
 editor-not-connected: "{prefix}<yellow>К этому аккаунту не подключён браузер. Сначала введите</yellow> <white>/hackeditor new</white><yellow>.</yellow>"
 editor-https-fingerprint: "{prefix}<gray>SHA-256 сертификата HTTPS:</gray> <aqua><click:copy_to_clipboard:'{fingerprint}'>{fingerprint}</click></aqua> <gray>Браузер предупредит один раз: соглашайтесь, только если отпечаток совпадает. Сверьте его и с консолью сервера.</gray>"
