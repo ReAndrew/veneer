@@ -3,7 +3,10 @@ package com.veneer.spoof.managers;
 import com.veneer.spoof.SpoofModule;
 import com.veneer.hacks.HacksModule;
 import com.veneer.VeneerPlugin;
+import com.veneer.core.Extensions;
+import com.veneer.core.FoliaScheduler;
 import com.veneer.core.PlayerProfile;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -163,7 +166,17 @@ public class DetectionManager {
      * @param isJoinCheck Whether this is an initial join check
      */
     public void checkPlayerAsync(Player player, boolean isJoinCheck, boolean checkRequiredChannels) {
-        if (!player.isOnline() || plugin.bypasses(player, "spoof", isJoinCheck)) {
+        // Packet callbacks can arrive off-thread. Listeners may need the player's owning thread.
+        if (Extensions.hasCheckListeners() && (FoliaScheduler.isFolia() || !Bukkit.isPrimaryThread())) {
+            FoliaScheduler.runAtEntity(plugin, player, () -> beginCheck(player, isJoinCheck, checkRequiredChannels));
+            return;
+        }
+        beginCheck(player, isJoinCheck, checkRequiredChannels);
+    }
+
+    private void beginCheck(Player player, boolean isJoinCheck, boolean checkRequiredChannels) {
+        if (!player.isOnline() || plugin.bypasses(player, "spoof", isJoinCheck)
+                || Extensions.cancelSpoof(player)) {
             return;
         }
 

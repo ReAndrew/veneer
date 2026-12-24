@@ -57,8 +57,10 @@ again after a reload and discard old references.
 ## Extending Veneer
 
 Compile against the API from the same build and declare a dependency on Veneer.
-Register a Bukkit listener for `VeneerCheckEvent` to cancel mod, language or
-protocol scans before they start. Check getKind() and getTarget() for each
+Register a Bukkit listener for `VeneerCheckEvent` to cancel mod, language,
+protocol or spoof checks before they start. Cancelling `Kind.SPOOF` skips
+the entire detection attempt, including FakeVanilla alerts and follow-up scans.
+Check getKind() and getTarget() for each
 attempt, including retries. The initiator can be null. Respect isAsynchronous()
 and the server's region threading rules.
 

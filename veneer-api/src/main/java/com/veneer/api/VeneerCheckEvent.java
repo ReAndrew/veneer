@@ -7,7 +7,7 @@ import org.bukkit.event.HandlerList;
 
 /** Fired before each scan attempt, including queued retries. Cancel to skip this attempt. */
 public final class VeneerCheckEvent extends Event implements Cancellable {
-    public enum Kind { MODS, LANGUAGE, VERSION, LANGUAGE_AND_VERSION }
+    public enum Kind { MODS, LANGUAGE, VERSION, LANGUAGE_AND_VERSION, SPOOF }
 
     private static final HandlerList HANDLERS = new HandlerList();
     private final Player target;

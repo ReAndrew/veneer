@@ -14,6 +14,14 @@ import static com.veneer.api.VeneerCheckEvent.Kind;
 public final class Extensions {
     private Extensions() {}
 
+    public static boolean hasCheckListeners() {
+        return VeneerCheckEvent.getHandlerList().getRegisteredListeners().length != 0;
+    }
+
+    public static boolean cancelSpoof(Player target) {
+        return cancelled(target, null, Kind.SPOOF);
+    }
+
     public static boolean cancelMods(Player target, Player initiator) {
         return cancelled(target, initiator, Kind.MODS);
     }
@@ -24,7 +32,7 @@ public final class Extensions {
     }
 
     private static boolean cancelled(Player target, Player initiator, Kind kind) {
-        if (VeneerCheckEvent.getHandlerList().getRegisteredListeners().length == 0) return false;
+        if (!hasCheckListeners()) return false;
         var event = new VeneerCheckEvent(target, initiator, kind, !Bukkit.isPrimaryThread());
         Bukkit.getPluginManager().callEvent(event);
         return event.isCancelled();
