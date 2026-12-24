@@ -266,7 +266,7 @@ public final class PlayerStore {
     public List<Map<String, Object>> listPlayers(int limit, int offset, Set<String> hidden) {
         return db.read("listPlayers", new ArrayList<>(), c -> {
             try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT uuid, name, last_seen FROM accounts WHERE LOWER(name) NOT IN (SELECT value FROM json_each(?)) ORDER BY last_seen DESC, uuid LIMIT ? OFFSET ?")) {
+                    "SELECT uuid, name, last_seen FROM accounts WHERE LOWER(name) NOT IN (SELECT value FROM json_each(?)) ORDER BY last_seen DESC, rowid DESC LIMIT ? OFFSET ?")) {
                 ps.setString(1, Rows.hiddenNames(hidden));
                 ps.setInt(2, limit);
                 ps.setInt(3, Math.max(0, offset));
