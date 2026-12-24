@@ -458,7 +458,7 @@ public final class VeneerCommand implements CommandExecutor, TabCompleter {
         if (args.length == 2 && (sub.equals("info") || sub.equals("player") || sub.equals("p")
                 || sub.equals("find") || sub.equals("check"))
                 && allowed(sender, SUB_PERMISSIONS.get(sub.equals("p") ? "player" : sub)))
-            return Bukkit.getOnlinePlayers().stream().filter(p -> !(sender instanceof Player viewer) || viewer.canSee(p)).map(Player::getName)
+            return Bukkit.getOnlinePlayers().stream().filter(p -> !com.veneer.core.SuroBots.contains(p.getName())).filter(p -> !(sender instanceof Player viewer) || viewer.canSee(p)).map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         if (args.length == 2 && sub.equals("alerts") && sender.hasPermission(Alerts.PERMISSION))
             return List.of("toggle");

@@ -66,6 +66,7 @@ public abstract class VeneerPlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        com.veneer.core.SuroBots.start(this);
         config = new VeneerConfig(this);
         messages = new Messages(this);
         alerts = new Alerts(this);

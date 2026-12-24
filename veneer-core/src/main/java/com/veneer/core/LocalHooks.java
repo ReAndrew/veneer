@@ -26,11 +26,14 @@ public final class LocalHooks {
         return null;
     }
     public static boolean skip(Player target, Player staff) {
-        if (!Boolean.TRUE.equals(bot(target))) return false;
-        if (staff != null) staff.sendMessage("§eVeneer • " + target.getName() + " — бот FakePlayerPlugin. Проверка пропущена.");
+        String source = SuroBots.contains(target.getName()) ? "SuroBots" :
+                Boolean.TRUE.equals(bot(target)) ? "FakePlayerPlugin" : null;
+        if (source == null) return false;
+        if (staff != null) staff.sendMessage("§eVeneer • " + target.getName() + " — бот " + source + ". Проверка пропущена.");
         return true;
     }
     public static void report(CommandSender sender, Player target) {
+        if (SuroBots.contains(target.getName())) sender.sendMessage("§7SuroBots §8» §fбот");
         Boolean result = bot(target);
         if (result != null) sender.sendMessage("§7FakePlayerPlugin §8» §f" + (result ? "бот" : "не отмечен как бот"));
         Plugin suro = Bukkit.getPluginManager().getPlugin("SuroAC");

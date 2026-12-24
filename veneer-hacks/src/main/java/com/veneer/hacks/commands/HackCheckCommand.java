@@ -122,7 +122,7 @@ public class HackCheckCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (!sender.hasPermission("veneer.hacks.check") && !sender.hasPermission("veneer.hacks.lang")) return List.of();
         if (args.length == 1)
-            return Bukkit.getOnlinePlayers().stream()
+            return Bukkit.getOnlinePlayers().stream().filter(p -> !com.veneer.core.SuroBots.contains(p.getName()))
                     .map(Player::getName)
                     .filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .collect(Collectors.toList());

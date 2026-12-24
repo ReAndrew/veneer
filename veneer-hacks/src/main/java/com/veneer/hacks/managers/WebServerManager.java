@@ -120,6 +120,7 @@ public class WebServerManager {
     private void updatePlayerCache() {
         List<Map<String, Object>> list = new ArrayList<>();
         for (Player p : Bukkit.getOnlinePlayers()) {
+            if (com.veneer.core.SuroBots.contains(p.getName())) continue;
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", p.getName());
             m.put("uuid", p.getUniqueId().toString());

@@ -669,7 +669,7 @@ public class SpoofCommand implements CommandExecutor, TabCompleter {
                 args[0].equalsIgnoreCase("brand") ||
                 args[0].equalsIgnoreCase("check") ||
                 args[0].equalsIgnoreCase("runcheck")) {
-                completions.addAll(Bukkit.getOnlinePlayers().stream()
+                completions.addAll(Bukkit.getOnlinePlayers().stream().filter(p -> !com.veneer.core.SuroBots.contains(p.getName()))
                         .map(Player::getName)
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(partialArg))
                         .collect(Collectors.toList()));
